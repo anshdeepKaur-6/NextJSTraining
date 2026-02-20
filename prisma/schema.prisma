@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  phone         String?
+  createdAt     DateTime       @default(now())
+
+  accounts      Account[]
+  notifications Notification[]
+}
+
+model Account {
+  id          String        @id @default(cuid())
+  accountNo   String        @unique
+  accountType String
+  balance     Float         @default(0)
+  status      String        @default("ACTIVE")
+  createdAt   DateTime      @default(now())
+
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  type          String
+  amount        Float
+  description   String?
+  toAccountNo   String?
+  createdAt     DateTime @default(now())
+
+  accountId     String
+  account       Account  @relation(fields: [accountId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  type      String
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
